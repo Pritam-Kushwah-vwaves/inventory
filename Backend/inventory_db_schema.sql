@@ -1,0 +1,369 @@
+-- MySQL dump 10.13  Distrib 9.5.0, for macos14.8 (arm64)
+--
+-- Host: localhost    Database: inventory_db
+-- ------------------------------------------------------
+-- Server version	8.0.44
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Table structure for table `INVENTORY`
+--
+
+DROP TABLE IF EXISTS `INVENTORY`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `INVENTORY` (
+  `ID` bigint NOT NULL AUTO_INCREMENT,
+  `BIN_LOCATION` varchar(500) DEFAULT NULL,
+  `CREATED_AT` datetime(6) DEFAULT NULL,
+  `LAST_RESTOCKED_AT` datetime(6) DEFAULT NULL,
+  `MAXIMUM_STOCK_LEVEL` int DEFAULT NULL,
+  `MINIMUM_STOCK_LEVEL` int DEFAULT NULL,
+  `QUANTITY_AVAILABLE` int DEFAULT NULL,
+  `QUANTITY_ON_HAND` int DEFAULT NULL,
+  `QUANTITY_RESERVED` int DEFAULT NULL,
+  `REORDER_POINT` int DEFAULT NULL,
+  `UPDATED_AT` datetime(6) DEFAULT NULL,
+  `LOCATION_ID` bigint DEFAULT NULL,
+  `PRODUCT_FK` bigint DEFAULT NULL,
+  PRIMARY KEY (`ID`),
+  UNIQUE KEY `UK2iw6np3og77bvg7n02rf4n8h2` (`PRODUCT_FK`,`LOCATION_ID`),
+  KEY `idx_product_location` (`PRODUCT_FK`,`LOCATION_ID`),
+  KEY `idx_quantity` (`QUANTITY_ON_HAND`),
+  KEY `FK_INVENTORY_LOCATION` (`LOCATION_ID`),
+  CONSTRAINT `FK_INVENTORY_LOCATION` FOREIGN KEY (`LOCATION_ID`) REFERENCES `LOCATIONS` (`ID`),
+  CONSTRAINT `FK_INVENTORY_PRODUCT` FOREIGN KEY (`PRODUCT_FK`) REFERENCES `PRODUCTS` (`ID`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `LOCATIONS`
+--
+
+DROP TABLE IF EXISTS `LOCATIONS`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `LOCATIONS` (
+  `ID` bigint NOT NULL,
+  `ACTIVE` bit(1) DEFAULT NULL,
+  `ADDRESS` varchar(500) DEFAULT NULL,
+  `CAPACITY` double DEFAULT NULL,
+  `CITY` varchar(100) DEFAULT NULL,
+  `COUNTRY` varchar(100) DEFAULT NULL,
+  `CREATED_AT` datetime(6) DEFAULT NULL,
+  `LOCATION_CODE` varchar(50) DEFAULT NULL,
+  `LOCATION_TYPE` enum('DISTRIBUTION_CENTER','STORE','WAREHOUSE') DEFAULT NULL,
+  `MANAGER_EMAIL` varchar(100) DEFAULT NULL,
+  `MANAGER_NAME` varchar(100) DEFAULT NULL,
+  `MANAGER_PHONE` varchar(20) DEFAULT NULL,
+  `NAME` varchar(200) DEFAULT NULL,
+  `NOTES` varchar(1000) DEFAULT NULL,
+  `STATE` varchar(100) DEFAULT NULL,
+  `UPDATED_AT` datetime(6) DEFAULT NULL,
+  `PIN_CODE` varchar(20) DEFAULT NULL,
+  PRIMARY KEY (`ID`),
+  UNIQUE KEY `idx_location_code` (`LOCATION_CODE`),
+  KEY `idx_location_type` (`LOCATION_TYPE`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `ORDER_ITEMS`
+--
+
+DROP TABLE IF EXISTS `ORDER_ITEMS`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `ORDER_ITEMS` (
+  `ID` bigint NOT NULL AUTO_INCREMENT,
+  `CREATED_AT` datetime(6) DEFAULT NULL,
+  `DISCOUNT_AMOUNT` decimal(10,2) DEFAULT NULL,
+  `DISCOUNT_PERCENT` decimal(5,2) DEFAULT NULL,
+  `NOTES` varchar(500) DEFAULT NULL,
+  `QUANTITY_ORDERED` int DEFAULT NULL,
+  `QUANTITY_RECEIVED` int DEFAULT NULL,
+  `TOTAL_PRICE` decimal(12,2) DEFAULT NULL,
+  `UNIT_PRICE` decimal(10,2) DEFAULT NULL,
+  `UPDATED_AT` datetime(6) DEFAULT NULL,
+  `ORDER_ID` bigint DEFAULT NULL,
+  `PRODUCT_FK` bigint DEFAULT NULL,
+  PRIMARY KEY (`ID`),
+  KEY `idx_order_item` (`ORDER_ID`,`PRODUCT_FK`),
+  KEY `FKocimc7dtr037rh4ls4l95nlfi` (`PRODUCT_FK`),
+  CONSTRAINT `FK_ORDER_ITEM_ORDER` FOREIGN KEY (`ORDER_ID`) REFERENCES `ORDERS` (`ID`),
+  CONSTRAINT `FKocimc7dtr037rh4ls4l95nlfi` FOREIGN KEY (`PRODUCT_FK`) REFERENCES `PRODUCTS` (`ID`)
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `ORDERS`
+--
+
+DROP TABLE IF EXISTS `ORDERS`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `ORDERS` (
+  `ID` bigint NOT NULL AUTO_INCREMENT,
+  `ACTUAL_DELIVERY_DATE` date DEFAULT NULL,
+  `APPROVED_AT` datetime(6) DEFAULT NULL,
+  `APPROVED_BY` varchar(100) DEFAULT NULL,
+  `CREATED_AT` datetime(6) DEFAULT NULL,
+  `CREATED_BY` varchar(100) DEFAULT NULL,
+  `DISCOUNT_AMOUNT` decimal(12,2) DEFAULT NULL,
+  `EXPECTED_DELIVERY_DATE` date DEFAULT NULL,
+  `GRAND_TOTAL` decimal(12,2) DEFAULT NULL,
+  `INVOICE_NUMBER` varchar(100) DEFAULT NULL,
+  `NOTES` varchar(1000) DEFAULT NULL,
+  `ORDER_DATE` date DEFAULT NULL,
+  `ORDER_NUMBER` varchar(50) DEFAULT NULL,
+  `ORDER_STATUS` enum('APPROVED','CANCELLED','DELIVERED','PENDING','PROCESSING','RECEIVED','RETURNED','SHIPPED') DEFAULT NULL,
+  `PAYMENT_METHOD` varchar(50) DEFAULT NULL,
+  `PAYMENT_STATUS` enum('CANCELLED','OVERDUE','PAID','PARTIAL','PENDING') DEFAULT NULL,
+  `SHIPPING_COST` decimal(12,2) DEFAULT NULL,
+  `TAX_AMOUNT` decimal(12,2) DEFAULT NULL,
+  `TOTAL_AMOUNT` decimal(12,2) DEFAULT NULL,
+  `TRACKING_NUMBER` varchar(100) DEFAULT NULL,
+  `UPDATED_AT` datetime(6) DEFAULT NULL,
+  `SUPPLIER_ID` bigint DEFAULT NULL,
+  `DESTINATION_LOCATION_ID` bigint DEFAULT NULL,
+  PRIMARY KEY (`ID`),
+  UNIQUE KEY `idx_order_number` (`ORDER_NUMBER`),
+  KEY `idx_order_status` (`ORDER_STATUS`),
+  KEY `idx_order_date` (`ORDER_DATE`),
+  KEY `FK_ORDERS_SUPPLIER` (`SUPPLIER_ID`),
+  KEY `FK_ORDERS_DESTINATION_LOCATION` (`DESTINATION_LOCATION_ID`),
+  CONSTRAINT `FK_ORDERS_SUPPLIER` FOREIGN KEY (`SUPPLIER_ID`) REFERENCES `SUPPLIERS` (`ID`),
+  CONSTRAINT `FK_ORDERS_DESTINATION_LOCATION` FOREIGN KEY (`DESTINATION_LOCATION_ID`) REFERENCES `LOCATIONS` (`ID`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `PRODUCT_SUPPLIERS`
+--
+
+DROP TABLE IF EXISTS `PRODUCT_SUPPLIERS`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `PRODUCT_SUPPLIERS` (
+  `ID` bigint NOT NULL,
+  `ACTIVE` bit(1) DEFAULT NULL,
+  `CREATED_AT` datetime(6) DEFAULT NULL,
+  `LEAD_TIME_DAYS` int DEFAULT NULL,
+  `MINIMUM_ORDER_QUANTITY` int DEFAULT NULL,
+  `NOTES` varchar(1000) DEFAULT NULL,
+  `PREFERRED` bit(1) DEFAULT NULL,
+  `SUPPLIER_PRICE` decimal(10,2) DEFAULT NULL,
+  `SUPPLIER_PRODUCT_CODE` varchar(50) DEFAULT NULL,
+  `UPDATED_AT` datetime(6) DEFAULT NULL,
+  `PRODUCT_FK` bigint DEFAULT NULL,
+  `SUPPLIER_ID` bigint DEFAULT NULL,
+  PRIMARY KEY (`ID`),
+  UNIQUE KEY `UKouok7agx1hi6sy7x8lbplq6ri` (`PRODUCT_FK`,`SUPPLIER_ID`),
+  KEY `idx_product_supplier` (`PRODUCT_FK`,`SUPPLIER_ID`),
+  KEY `idx_preferred` (`PREFERRED`),
+  KEY `FK_PRODUCT_SUPPLIERS_SUPPLIER` (`SUPPLIER_ID`),
+  CONSTRAINT `FK_PRODUCT_SUPPLIERS_PRODUCT` FOREIGN KEY (`PRODUCT_FK`) REFERENCES `PRODUCTS` (`ID`),
+  CONSTRAINT `FK_PRODUCT_SUPPLIERS_SUPPLIER` FOREIGN KEY (`SUPPLIER_ID`) REFERENCES `SUPPLIERS` (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `PRODUCTS`
+--
+
+DROP TABLE IF EXISTS `PRODUCTS`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `PRODUCTS` (
+  `ID` bigint NOT NULL AUTO_INCREMENT,
+  `ACTIVE` bit(1) DEFAULT NULL,
+  `BARCODE` varchar(100) DEFAULT NULL,
+  `CATEGORY` varchar(100) DEFAULT NULL,
+  `COST_PRICE` decimal(10,2) DEFAULT NULL,
+  `CREATED_AT` datetime(6) DEFAULT NULL,
+  `DESCRIPTION` varchar(1000) DEFAULT NULL,
+  `DIMENSIONS` varchar(100) DEFAULT NULL,
+  `IMAGE_URL` varchar(500) DEFAULT NULL,
+  `NAME` varchar(200) DEFAULT NULL,
+  `PRICE` decimal(10,2) DEFAULT NULL,
+  `REORDER_LEVEL` int DEFAULT NULL,
+  `REORDER_QUANTITY` int DEFAULT NULL,
+  `SKU` varchar(50) DEFAULT NULL,
+  `UNIT` varchar(50) DEFAULT NULL,
+  `UPDATED_AT` datetime(6) DEFAULT NULL,
+  `WEIGHT` decimal(5,2) DEFAULT NULL,
+  PRIMARY KEY (`ID`),
+  UNIQUE KEY `idx_sku` (`SKU`),
+  KEY `idx_category` (`CATEGORY`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `ROLES`
+--
+
+DROP TABLE IF EXISTS `ROLES`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `ROLES` (
+  `ID` bigint NOT NULL AUTO_INCREMENT,
+  `NAME` varchar(50) NOT NULL,
+  `DESCRIPTION` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`ID`),
+  UNIQUE KEY `UK_ROLES_NAME` (`NAME`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `SALES`
+--
+
+DROP TABLE IF EXISTS `SALES`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `SALES` (
+  `ID` bigint NOT NULL,
+  `CREATED_AT` datetime(6) DEFAULT NULL,
+  `CUSTOMER_EMAIL` varchar(100) DEFAULT NULL,
+  `CUSTOMER_NAME` varchar(100) DEFAULT NULL,
+  `CUSTOMER_PHONE` varchar(20) DEFAULT NULL,
+  `DISCOUNT_AMOUNT` decimal(12,2) DEFAULT NULL,
+  `GRAND_TOTAL` decimal(12,2) DEFAULT NULL,
+  `NOTES` varchar(1000) DEFAULT NULL,
+  `PAYMENT_METHOD` varchar(50) DEFAULT NULL,
+  `SALE_CHANNEL` enum('IN_STORE','MOBILE_APP','ONLINE','PHONE','WHOLESALE') DEFAULT NULL,
+  `SALE_DATE` date DEFAULT NULL,
+  `SALE_NUMBER` varchar(50) DEFAULT NULL,
+  `SALE_STATUS` enum('CANCELLED','COMPLETED','PARTIALLY_REFUNDED','PENDING','REFUNDED') DEFAULT NULL,
+  `SALES_PERSON` varchar(100) DEFAULT NULL,
+  `TAX_AMOUNT` decimal(12,2) DEFAULT NULL,
+  `TOTAL_AMOUNT` decimal(12,2) DEFAULT NULL,
+  `UPDATED_AT` datetime(6) DEFAULT NULL,
+  `LOCATION_ID` bigint DEFAULT NULL,
+  PRIMARY KEY (`ID`),
+  UNIQUE KEY `idx_sale_number` (`SALE_NUMBER`),
+  KEY `idx_sale_date` (`SALE_DATE`),
+  KEY `idx_location` (`LOCATION_ID`),
+  CONSTRAINT `FK_SALES_LOCATION` FOREIGN KEY (`LOCATION_ID`) REFERENCES `LOCATIONS` (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `SALES_ITEMS`
+--
+
+DROP TABLE IF EXISTS `SALES_ITEMS`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `SALES_ITEMS` (
+  `ID` bigint NOT NULL,
+  `CREATED_AT` datetime(6) DEFAULT NULL,
+  `DISCOUNT_AMOUNT` decimal(10,2) DEFAULT NULL,
+  `DISCOUNT_PERCENT` decimal(5,2) DEFAULT NULL,
+  `NOTES` varchar(500) DEFAULT NULL,
+  `QUANTITY` int DEFAULT NULL,
+  `TOTAL_PRICE` decimal(12,2) DEFAULT NULL,
+  `UNIT_PRICE` decimal(10,2) DEFAULT NULL,
+  `UPDATED_AT` datetime(6) DEFAULT NULL,
+  `PRODUCT_FK` bigint DEFAULT NULL,
+  `SALE_ID` bigint DEFAULT NULL,
+  PRIMARY KEY (`ID`),
+  KEY `idx_sales_item` (`SALE_ID`,`PRODUCT_FK`),
+  KEY `FK27y2315or47ggn180ptbliaqs` (`PRODUCT_FK`),
+  CONSTRAINT `FK27y2315or47ggn180ptbliaqs` FOREIGN KEY (`PRODUCT_FK`) REFERENCES `PRODUCTS` (`ID`),
+  CONSTRAINT `FK_SALES_ITEMS_SALES` FOREIGN KEY (`SALE_ID`) REFERENCES `SALES` (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `SUPPLIERS`
+--
+
+DROP TABLE IF EXISTS `SUPPLIERS`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `SUPPLIERS` (
+  `ID` bigint NOT NULL,
+  `ACTIVE` bit(1) DEFAULT NULL,
+  `ADDRESS` varchar(500) DEFAULT NULL,
+  `ALTERNATE_PHONE` varchar(20) DEFAULT NULL,
+  `CITY` varchar(100) DEFAULT NULL,
+  `CONTACT_PERSON` varchar(200) DEFAULT NULL,
+  `COUNTRY` varchar(100) DEFAULT NULL,
+  `CREATED_AT` datetime(6) DEFAULT NULL,
+  `EMAIL` varchar(100) DEFAULT NULL,
+  `NAME` varchar(200) DEFAULT NULL,
+  `NOTES` varchar(1000) DEFAULT NULL,
+  `PAYMENT_TERMS` varchar(50) DEFAULT NULL,
+  `PHONE` varchar(20) DEFAULT NULL,
+  `RATING` double DEFAULT NULL,
+  `STATE` varchar(100) DEFAULT NULL,
+  `SUPPLIER_CODE` varchar(50) DEFAULT NULL,
+  `TAX_ID` varchar(50) DEFAULT NULL,
+  `UPDATED_AT` datetime(6) DEFAULT NULL,
+  `PIN_CODE` varchar(20) DEFAULT NULL,
+  PRIMARY KEY (`ID`),
+  UNIQUE KEY `idx_supplier_code` (`SUPPLIER_CODE`),
+  KEY `idx_supplier_name` (`NAME`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `USER_ROLES`
+--
+
+DROP TABLE IF EXISTS `USER_ROLES`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `USER_ROLES` (
+  `USER_ID` bigint NOT NULL,
+  `ROLE_ID` bigint NOT NULL,
+  PRIMARY KEY (`USER_ID`,`ROLE_ID`),
+  KEY `FK_USER_ROLES_ROLE` (`ROLE_ID`),
+  CONSTRAINT `FK_USER_ROLES_ROLE` FOREIGN KEY (`ROLE_ID`) REFERENCES `ROLES` (`ID`),
+  CONSTRAINT `FK_USER_ROLES_USER` FOREIGN KEY (`USER_ID`) REFERENCES `USERS` (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `USERS`
+--
+
+DROP TABLE IF EXISTS `USERS`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `USERS` (
+  `ID` bigint NOT NULL AUTO_INCREMENT,
+  `USERNAME` varchar(100) NOT NULL,
+  `EMAIL` varchar(150) DEFAULT NULL,
+  `PASSWORD_HASH` varchar(255) NOT NULL,
+  `FULL_NAME` varchar(200) DEFAULT NULL,
+  `ACTIVE` bit(1) DEFAULT b'1',
+  `CREATED_AT` datetime(6) DEFAULT CURRENT_TIMESTAMP(6),
+  `UPDATED_AT` datetime(6) DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`ID`),
+  UNIQUE KEY `UK_USERS_USERNAME` (`USERNAME`),
+  UNIQUE KEY `UK_USERS_EMAIL` (`EMAIL`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2026-03-25 12:34:36

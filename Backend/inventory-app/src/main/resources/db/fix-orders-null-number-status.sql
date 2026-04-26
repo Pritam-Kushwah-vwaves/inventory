@@ -1,0 +1,8 @@
+-- One-time fix for legacy rows: missing PO number or status (run against your DB if needed).
+UPDATE ORDERS
+SET ORDER_NUMBER = CONCAT('ORD-', LPAD(ID, 3, '0'))
+WHERE ORDER_NUMBER IS NULL OR TRIM(IFNULL(ORDER_NUMBER, '')) = '';
+
+UPDATE ORDERS
+SET ORDER_STATUS = 'PENDING'
+WHERE ORDER_STATUS IS NULL OR TRIM(IFNULL(ORDER_STATUS, '')) = '';
